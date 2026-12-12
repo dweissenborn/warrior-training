@@ -322,6 +322,7 @@ test('custom exercise and workout: validate targets and reveal an invalid collap
   const sets = page.getByLabel('Sets', { exact: true })
   const toggle = page.getByRole('button', { name: /^01 Offset march/ })
   await sets.fill('')
+  assert.equal(await sets.inputValue(), '', 'the new movement accepts input immediately')
   await toggle.click()
   assert(await sets.isHidden())
   await button(page, 'Save workout').click()

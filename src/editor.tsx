@@ -1,4 +1,4 @@
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from './icons.tsx'
 import { equipment } from './catalog.ts'
 import { assignMovement, limits, newId, normalizePlan, patterns, target, targetLabel, type Exercise, type Movement, type Plan, type Target } from './model.ts'
@@ -124,16 +124,22 @@ export function Editor({ initial, isSaved, exercises, onBack, onSave, onStart, c
   const [open, setOpen] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const expanded = useRef<HTMLElement>(null)
+  const focusSelection = useRef(false)
 
   const change = (changes: Partial<Plan>) => setPlan(current => ({ ...current, ...changes }))
   const changeMode = (mode: Plan['mode']) => setPlan(current => normalizePlan({ ...current, mode }))
   const showMovement = (id: string) => {
+    focusSelection.current = true
     setOpen(id)
-    requestAnimationFrame(() => {
-      expanded.current?.querySelector('button')?.focus({ preventScroll: true })
-      expanded.current?.scrollIntoView({ block: 'start' })
-    })
   }
+  // Move focus as the picker closes. A later animation callback could steal
+  // focus back from someone already typing into the newly visible fields.
+  useLayoutEffect(() => {
+    if (picker !== null || !focusSelection.current) return
+    focusSelection.current = false
+    expanded.current?.querySelector('button')?.focus({ preventScroll: true })
+    expanded.current?.scrollIntoView({ block: 'start' })
+  }, [open, picker])
   const movement = (index: number, changes: Partial<Movement>) => setPlan(current => ({
     ...current,
     movements: current.movements.map((item, itemIndex) => itemIndex === index ? { ...item, ...changes } : item),
