@@ -19,6 +19,8 @@ The original eight-station Warrior Circuit starts with three rounds at 90 second
 
 IndexedDB stores workout history, custom plans and exercises, the active session, and the rest timer on the device. The app has no account, analytics, or server-side workout storage. The public GitHub Pages site serves the static files. Timer deadlines survive a reload and use elapsed time while the app is backgrounded.
 
+While an edit is saving to IndexedDB, a temporary local storage entry keeps the unfinished set recoverable if the browser closes. The app removes that entry after the write completes.
+
 In **Settings**, export a JSON backup before clearing site data or changing devices. Open the installed app on the new device and import the backup there. Merge keeps current entries when IDs conflict. Replace restores exactly what the backup contains.
 
 ## Development

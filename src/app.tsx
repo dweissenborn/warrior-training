@@ -9,7 +9,7 @@ import {
 } from './model.ts'
 import { History, SessionScreen } from './session.tsx'
 import { Settings, type InstallPrompt, type OfflineStatus } from './settings.tsx'
-import { changeChannel, readData, updateData, type Update } from './storage.ts'
+import { changeChannel, openData, readData, saveDraft, updateData, type Update } from './storage.ts'
 import { Back, PlanCard, Title, shortDate } from './ui.tsx'
 
 type Tab = 'train' | 'plans' | 'history' | 'settings'
@@ -149,9 +149,10 @@ export function App() {
   useEffect(() => {
     let mounted = true
     channel.current = changeChannel()
-    const read = () => void readData().then(next => { if (mounted) setData(next) }, () => {
+    const sync = (result: Promise<DeviceData>) => void result.then(next => { if (mounted) setData(next) }, () => {
       if (mounted) setMessage({ text: 'Unable to open workout storage. Allow site data and reload to continue.', error: true })
     })
+    const read = () => sync(readData())
     if (channel.current) channel.current.onmessage = read
     const syncOnline = () => setOnline(navigator.onLine)
     const showInstall = (event: Event) => {
@@ -164,7 +165,7 @@ export function App() {
     window.addEventListener('offline', syncOnline)
     window.addEventListener('beforeinstallprompt', showInstall)
     window.addEventListener('appinstalled', installed)
-    read()
+    sync(openData())
     return () => {
       mounted = false
       channel.current?.close()
@@ -287,7 +288,7 @@ export function App() {
       case 'session':
         if (active) {
           content = <SessionScreen key={active.id} session={active} history={data.history} busy={busy} onBack={() => go('train')}
-            onDraft={draft => changeSession(current => ({ ...current, draft }), true)}
+            onDraft={draft => saveDraft(active, draft, () => changeSession(current => ({ ...current, draft }), true))}
             onLog={result => { void changeSession(current => {
               if (result.status === 'done' && current.draft && (result.amount !== current.draft.amount || result.resistance !== current.draft.resistance.trim())) {
                 throw new Error('This set changed in another window. Check the values before logging it again.')

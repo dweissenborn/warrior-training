@@ -47,7 +47,7 @@ function validPlan(value: unknown): value is Plan {
       : value.movements.every(move => integer(move.sets, 1, limits.sets) && integer(move.restSeconds, 0, limits.restSeconds)))
 }
 
-function validDraft(value: unknown): value is Draft {
+export function validDraft(value: unknown): value is Draft {
   return record(value) && (value.amount === null || integer(value.amount, 1, limits.target))
     && string(value.resistance, limits.resistance)
 }
