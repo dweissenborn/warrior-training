@@ -7,7 +7,7 @@ Warrior Training is a mobile-first workout tracker for home strength training. S
 ## Install on your phone
 
 - **iPhone.** Open the app in Safari. Tap **Share**, select **Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**.
-- **Android.** Open the app in Chrome. Open the browser menu and choose **Install app** or **Add to Home screen**, then follow the prompt.
+- **Android.** In Chrome, open the menu and choose **Install and create shortcut** → **Install**. Some versions show **Install app** or **Add to Home screen**.
 
 Open the installed icon while online and wait for **Offline ready** before training without a connection.
 

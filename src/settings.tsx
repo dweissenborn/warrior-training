@@ -52,8 +52,8 @@ export function Settings({ data, offline, install, onImport }: {
       <section className="panel padded stack">
         <span className="plan-icon plan-icon--bolt"><Icon name="phone" /></span>
         <h2>Install Warrior Training</h2>
-        <p className="muted"><strong>iPhone:</strong> Open in Safari. Tap Share, choose Add to Home Screen, and enable Open as Web App if it appears.</p>
-        <p className="muted"><strong>Android:</strong> Open in Chrome. From the menu, choose Install app or Add to Home screen, then follow the prompt.</p>
+        <p className="muted"><strong>On iPhone</strong>, open in Safari. Tap Share, choose Add to Home Screen, enable Open as Web App if shown, and tap Add.</p>
+        <p className="muted"><strong>On Android</strong>, open the Chrome menu and choose Install and create shortcut, then Install. Some versions show Install app or Add to Home screen.</p>
         {install && <button className="button primary" onClick={() => { void install() }}><Icon name="download" /> Install app</button>}
         <p className="settings-status"><span className={'status-dot' + (offline === 'ready' ? ' ready' : '')} />{offline === 'ready' ? 'Ready for offline use' : offline === 'preparing' ? 'Preparing offline access' : 'Offline access unavailable in this browser'}</p>
       </section>
@@ -61,7 +61,7 @@ export function Settings({ data, offline, install, onImport }: {
       <section className="panel padded stack">
         <span className="plan-icon"><Icon name="shield" /></span>
         <h2>Backup and restore</h2>
-        <p className="muted">Your workout history, custom workouts, exercises, and unfinished session are saved in this browser. Export a JSON backup to move your data or restore it if browser storage is cleared.</p>
+        <p className="muted">No login required. Workout history, custom workouts, exercises and unfinished sessions stay in this browser. Export a JSON backup before clearing site data or switching phones.</p>
         <div className="action-row">
           <button className="button primary" onClick={download}><Icon name="download" /> Export JSON</button>
           <button className="button secondary" onClick={() => input.current?.click()}><Icon name="upload" /> Import JSON</button>

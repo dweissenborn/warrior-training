@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFile, readdir } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { relative, resolve } from 'node:path'
+import { dirname, relative, resolve } from 'node:path'
 import test, { after, before } from 'node:test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { chromium } from 'playwright'
@@ -274,6 +274,54 @@ test('Warrior Circuit: all three rounds, skip, undo, accurate rest and previous 
   await button(page, 'Discard session').click()
   await button(page, 'Discard workout').click()
   await button(page, 'Start workout').waitFor()
+})
+
+test('full browser restart offline preserves a paused rest, draft and previous set', async () => {
+  const output = resolve('test-results')
+  await mkdir(output, { recursive: true })
+  const folder = await mkdtemp(resolve(output, 'profile-'))
+  const launch = offline => chromium.launchPersistentContext(folder, {
+    ...phone, offline, executablePath: process.env.WARRIOR_CHROMIUM,
+  })
+  let device
+  try {
+    device = await launch(false)
+    let page = device.pages()[0]
+    page.setDefaultTimeout(10000)
+    await page.goto(root)
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+    await nav(page, 'Workouts').click()
+    await page.getByRole('button', { name: /Pull & Hinge/ }).click()
+    await button(page, 'Start workout').click()
+    await button(page, 'Log set').click()
+    await button(page, 'Pause timer').click()
+    await waitText(page, 'Rest paused')
+    await button(page, 'Increase repetitions').click()
+    await button(page, '45 lb vest').click()
+    const timer = await page.getByRole('timer', { name: 'Remaining rest' }).innerText()
+    await device.close()
+
+    device = await launch(true)
+    page = device.pages()[0]
+    page.setDefaultTimeout(10000)
+    await page.goto(root)
+    await waitText(page, 'Offline')
+    await button(page, 'Resume workout').click()
+    await waitText(page, 'Rest paused')
+    assert.equal(await page.getByRole('timer', { name: 'Remaining rest' }).innerText(), timer)
+    assert.equal(await page.getByLabel('Repetitions', { exact: true }).inputValue(), '5')
+    assert.equal(await page.getByLabel('Resistance', { exact: true }).inputValue(), '45 lb vest')
+    await button(page, 'Skip rest').click()
+    await button(page, 'Log set').click()
+    await waitText(page, '2 logged')
+    await button(page, 'Finish early').click()
+    await button(page, 'Save to history').click()
+    await page.locator('summary').click()
+    await waitText(page, '5 reps · 45 lb vest')
+  } finally {
+    await device?.close()
+    if (dirname(folder) === output) await rm(folder, { recursive: true, force: true, maxRetries: 3 })
+  }
 })
 
 test('two open tabs share draft values, logged steps and completion', async t => {
