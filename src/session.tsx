@@ -147,7 +147,8 @@ export function SessionScreen({ session, history, busy, onBack, onLog, onDraft, 
     <div className="session-top"><Back label="Training" onClick={onBack} /><Elapsed start={session.startedAt} /></div>
     <Title title={session.plan.name} />
     <section className="workout-progress" aria-label="Workout progress">
-      <span>{progress} of {steps.length} steps</span><span>{logged} logged{skipped > 0 && ' · ' + skipped + ' skipped'}</span>
+      <span>{progress} of {steps.length} steps · <strong>{Math.floor(100 * progress / steps.length)}%</strong></span>
+      <span>{logged} logged{skipped > 0 && ' · ' + skipped + ' skipped'}</span>
       <progress value={progress} max={steps.length} aria-label="Steps completed or skipped" />
     </section>
     {session.rest && <RestTimer rest={session.rest} onChange={onRest} busy={busy} />}
@@ -166,6 +167,27 @@ export function SessionScreen({ session, history, busy, onBack, onLog, onDraft, 
       {logged > 0 && <button className="button primary" disabled={busy} onClick={() => onAction('finish')}>Save workout to history</button>}
     </section>}
     {next && <p className="next-movement"><span>Up next</span> {next.movement.name}{session.plan.mode === 'sets' && ' · Set ' + next.number}</p>}
+    <details className="panel exercise-progress">
+      <summary>
+        <Icon name="layers" />
+        <strong>Exercises ({session.plan.movements.length})</strong>
+        <span>{logged}/{steps.length} sets done</span>
+        <Icon name="down" />
+      </summary>
+      <ol className="logged-list">
+        {session.plan.movements.map(item => {
+          const results = steps.flatMap((entry, index) => entry.movement.id === item.id && session.results[index] ? [session.results[index]] : [])
+          const total = session.plan.mode === 'circuit' ? session.plan.rounds : item.sets
+          const count = results.filter(entry => entry.status === 'done').length
+          return <li key={item.id} aria-current={movement?.id === item.id ? 'step' : undefined}>
+            <span><strong>{item.name}</strong>
+              <small>{results.length ? results.map(entry => describeActual(entry, item)).join(' / ') : targetLabel(item.target)}</small>
+            </span>
+            <span>{count}/{total}{count !== results.length && <small>{results.length - count} skipped</small>}</span>
+          </li>
+        })}
+      </ol>
+    </details>
     <div className="session-controls">
       <button className="button text-button" disabled={busy || !progress} onClick={() => onAction('undo')}><Icon name="undo" /> Undo last step</button>
       {logged > 0 && remaining > 0 && <button className="button text-button" disabled={busy} onClick={() => setConfirm('finish')}>Finish early</button>}

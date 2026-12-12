@@ -197,6 +197,15 @@ progress::-moz-progress-bar { background: var(--accent); }
 .rest-clock strong { font-variant-numeric: tabular-nums; font-size: 1.4rem; }
 .next-movement { color: var(--text); margin-top: 15px; font-size: .87rem; }
 .next-movement span { color: var(--muted); margin-right: 6px; }
+.workout-progress strong { color: var(--accent); }
+.exercise-progress { margin-top: 16px; padding-inline: 13px; }
+.exercise-progress summary { min-height: 50px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: .89rem; }
+.exercise-progress summary::-webkit-details-marker { display: none; }
+.exercise-progress summary svg { width: 17px; height: 17px; color: var(--accent); }
+.exercise-progress summary span { color: var(--muted); margin-left: auto; font-size: .8rem; }
+.exercise-progress[open] summary svg:last-child { rotate: 180deg; }
+.exercise-progress .logged-list { margin: 0; border-top: 1px solid var(--border); }
+.exercise-progress li[aria-current] { color: var(--accent); }
 .session-controls { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 10px; margin-left: -11px; }
 .session-controls .button { padding-inline: 11px; }
 
